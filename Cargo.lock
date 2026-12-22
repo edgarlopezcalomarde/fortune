@@ -1985,6 +1985,7 @@ name = "fortune"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "embed-resource",
  "gpui-kit",
  "rust_xlsxwriter",
  "serde",
