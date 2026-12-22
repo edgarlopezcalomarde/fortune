@@ -102,13 +102,28 @@ impl Grid {
     }
 }
 
+/// Alto de un control dentro de una celda.
+const FIELD_H: Pixels = px(30.);
+
+/// Come el relleno de la celda (8 × 4) para que el control la ocupe entera, salvo 1 px de aire.
+fn fill(control: impl IntoElement) -> AnyElement {
+    div().mx(px(-7.)).my(px(-3.)).child(control).into_any_element()
+}
+
+/// `Input::h` solo actúa en multilínea: el alto va por el estilo.
+fn cell_input(state: &Entity<InputState>) -> Input {
+    Styled::h(Input::new(state).small().w_full(), FIELD_H)
+}
+
 /// Desplegable de tipo; `row` es `None` en la fila nueva.
 fn choice_menu(editor: &Editor, row: Option<usize>, label: String, id: usize) -> AnyElement {
     let app = editor.app.clone();
     let choices = editor.choices.clone();
-    Button::new(("choice", id))
-        .ghost()
+    let button = Button::new(("choice", id))
+        .outline()
         .small()
+        .w_full()
+        .h(FIELD_H)
         .dropdown_caret(true)
         .label(label)
         .dropdown_menu(move |mut menu, _, _| {
@@ -119,8 +134,8 @@ fn choice_menu(editor: &Editor, row: Option<usize>, label: String, id: usize) ->
                 }));
             }
             menu
-        })
-        .into_any_element()
+        });
+    fill(button)
 }
 
 const ACCOUNT_COL: usize = 2;
@@ -209,7 +224,7 @@ impl TableDelegate for Grid {
             }
             return match &editor.new[col] {
                 Some(state) => {
-                    let mut field = Input::new(state).small().aria_label(self.sheet.headers[col]);
+                    let mut field = cell_input(state).aria_label(self.sheet.headers[col]);
                     if self.has_options(col) {
                         let options = self.options(col, editor.choice);
                         if !options.is_empty() {
@@ -219,7 +234,7 @@ impl TableDelegate for Grid {
                             }));
                         }
                     }
-                    field.into_any_element()
+                    fill(field)
                 }
                 None if col == CHOICE_COL => choice_menu(editor, None, editor.choice.to_string(), id),
                 None => div().into_any_element(),
@@ -243,16 +258,15 @@ impl TableDelegate for Grid {
                 && (*r, *c) == (index, col)
             {
                 let app = editor.app.clone();
-                return div()
-                    .w_full()
+                let field = div()
                     .capture_key_down(move |event, window, cx| {
                         if event.keystroke.key == "escape" {
                             cx.stop_propagation();
                             app.update(cx, |this, cx| this.cancel_edit(window, cx)).ok();
                         }
                     })
-                    .child(Input::new(state).small().aria_label(self.sheet.headers[col]))
-                    .into_any_element();
+                    .child(cell_input(state).aria_label(self.sheet.headers[col]));
+                return fill(field);
             }
             if col == CHOICE_COL {
                 return choice_menu(editor, Some(index), self.sheet.rows[index][col].show(), id);
