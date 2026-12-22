@@ -119,8 +119,10 @@ fn cell_input(state: &Entity<InputState>) -> Input {
 fn choice_menu(editor: &Editor, row: Option<usize>, label: String, id: usize) -> AnyElement {
     let app = editor.app.clone();
     let choices = editor.choices.clone();
-    let button = Button::new(("choice", id))
-        .outline()
+    let button = Button::new(("choice", id));
+    // Recuadro solo en la fila nueva, como sus inputs; en las guardadas es una celda más.
+    let button = if row.is_none() { button.outline() } else { button.ghost() };
+    let button = button
         .small()
         .w_full()
         .h(FIELD_H)
