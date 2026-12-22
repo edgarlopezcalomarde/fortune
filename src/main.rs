@@ -103,16 +103,16 @@ impl Grid {
 }
 
 /// Alto de un control dentro de una celda.
-const FIELD_H: Pixels = px(30.);
+const FIELD_H: Pixels = px(31.);
 
-/// Come el relleno de la celda (8 × 4) para que el control la ocupe entera, salvo 1 px de aire.
+/// Come el relleno de la celda (8 × 4) para que el control la ocupe entera (32 px menos su borde).
 fn fill(control: impl IntoElement) -> AnyElement {
-    div().mx(px(-7.)).my(px(-3.)).child(control).into_any_element()
+    div().mx(px(-8.)).my(px(-4.)).child(control).into_any_element()
 }
 
 /// `Input::h` solo actúa en multilínea: el alto va por el estilo.
 fn cell_input(state: &Entity<InputState>) -> Input {
-    Styled::h(Input::new(state).small().w_full(), FIELD_H)
+    Styled::h(Input::new(state).small().w_full(), FIELD_H).rounded_none()
 }
 
 /// Desplegable de tipo; `row` es `None` en la fila nueva.
@@ -124,6 +124,7 @@ fn choice_menu(editor: &Editor, row: Option<usize>, label: String, id: usize) ->
         .small()
         .w_full()
         .h(FIELD_H)
+        .rounded_none()
         .dropdown_caret(true)
         .label(label)
         .dropdown_menu(move |mut menu, _, _| {
